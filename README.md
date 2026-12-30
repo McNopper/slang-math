@@ -26,29 +26,17 @@ of five rendering repositories.
 
 ## The rendering family
 
-slang-math is developed together with four other repositories, usually checked out side by side.
-The arrows show the dependency direction:
-
-```mermaid
-flowchart LR
-    SM["<b>slang-math</b><br/>math (this repository)"] --> A["Aether<br/>file format"]
-    SM --> H["Harmonia<br/>shared Vulkan library"]
-    A --> H
-    H --> Hy["Hyperion<br/>offline path tracer · reference renderer"]
-    H --> T["Theia<br/>real-time path tracer"]
-```
-
-| Repository | Role | Documentation |
-|---|---|---|
-| Aether | File-format library: scenes, materials, cameras, presets (TOML) and asset loaders. | `Aether/README.md` |
-| Harmonia | Shared Vulkan library: application host, scene loading, shaders, estimators, tools. | `Harmonia/README.md` |
-| Theia | Real-time accumulation path tracer. | `Theia/README.md` |
-| Hyperion | Offline path tracer, the reference renderer. | `Hyperion/README.md` |
-
-Aether and Harmonia each fetch slang-math with CMake FetchContent and pin a release tag. Theia
-and Hyperion do not declare slang-math themselves; they receive it through Aether and Harmonia.
-The shared command-line flags of the renderers and the parity comparison between the two
-renderers are documented in Harmonia; the scene and material file formats belong to Aether.
+slang-math is the root of a five-repository rendering engine: slang-math (this repository, the
+math library), Aether (the file formats), Harmonia (the shared Vulkan library), Theia (the
+real-time renderer) and Hyperion (the offline path tracer and reference renderer). Every
+dependency points one way, slang-math → Aether → Harmonia → Theia and Hyperion, so the library
+includes nothing of the family and nothing outside the standard library. Aether and Harmonia
+fetch slang-math with CMake FetchContent and pin a release tag; Theia and Hyperion receive it
+through them. The architecture of the whole engine, top-down with static and dynamic views, is
+described once in [Harmonia's ARCHITECTURE.md](https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md);
+how the library is consumed and what it fixes is in [ARCHITECTURE.md](ARCHITECTURE.md), and the
+function reference in this README. The scene and material file formats belong to
+[Aether](https://github.com/McNopper/Aether/blob/main/README.md).
 
 ## Using the library
 

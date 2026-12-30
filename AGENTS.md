@@ -18,6 +18,7 @@ slang-math → Aether → Harmonia → Theia and Hyperion. Aether and Harmonia f
 | Topic | Read |
 |---|---|
 | The five repositories and how they depend on each other | [README: The rendering family](README.md#the-rendering-family) |
+| The architecture of the whole engine (system, software; static and dynamic views) | [Harmonia's ARCHITECTURE.md](https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md) |
 | Including the library, the CMake target, what each header holds | [README: Using the library](README.md#using-the-library) |
 | Types, sizes, constructors; row-major layout and the upload rule | [README: Types](README.md#types), [README: Matrix layout](README.md#matrix-layout) |
 | Which names exist and which functions have scalar forms | [README: Naming rules](README.md#naming-rules) |
@@ -25,7 +26,7 @@ slang-math → Aether → Harmonia → Theia and Hyperion. Aether and Harmonia f
 | Presets, build options, what the test suite covers | [README: Build and test](README.md#build-and-test) |
 | Lint, static analysis, coverage, documentation references, what CI runs | [README: Quality checks](README.md#quality-checks) |
 | Commits, version bumps, the family release order | [README: Conventions](README.md#conventions) |
-| Include rules of the headers | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| The library's place in the family, its contract and the include rules of the headers | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Every tool: purpose, call, output, exit codes | [tools/README.md](tools/README.md) |
 
 ## Facts that are easy to get wrong
