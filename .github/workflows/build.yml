@@ -52,6 +52,13 @@ jobs:
           # and trusted-local XML parsing (B314/B405); B101 assert = test style
           bandit -r tools/ -q --skip B101,B314,B404,B405,B603,B607
 
+      - name: architecture and documentation gates
+        # vendored engines, no per-user install: the module contract against
+        # the include graph, and every Markdown link and backticked path.
+        run: |
+          python tools/check_arch.py --repo . --doc ARCHITECTURE.md
+          python tools/check_docs_refs.py . --strict
+
       - name: actionlint
         run: actionlint .github/workflows/build.yml
 

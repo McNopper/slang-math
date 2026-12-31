@@ -156,8 +156,8 @@ python tools/check_arch.py --diagram  # regenerate the marked diagram section fr
 ```
 
 ctest runs the check as `test_arch` (label `analysis`), with explicit `--repo` and `--doc`
-arguments, on machines where the check-arch engine is installed under the user's skills
-directory. Exit codes: 0 clean, 1 violations, 2 the contract cannot be parsed or is
+arguments, in every checkout: the engine is vendored in `tools/`, and the CI lint job runs the
+same command. Exit codes: 0 clean, 1 violations, 2 the contract cannot be parsed or is
 inconsistent, 77 nothing to scan. The output lines are described in
 [tools/README.md](tools/README.md).
 

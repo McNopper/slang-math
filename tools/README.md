@@ -11,15 +11,28 @@ marked diagram section of `ARCHITECTURE.md`.
 | `check_tidy.py` | Runs clang-tidy over the compilation database and classifies the findings. | `test_tidy` |
 | `coverage.py` | Builds the instrumented tree, runs the tests and prints a coverage report. | none |
 
-`check_arch.py` and `check_dead.py` are vendored copies of engines shared by the repositories of
-the family; every repository runs its own copy. `check_dead.exceptions` holds the justified
-dead-code findings.
+`check_arch.py`, `check_docs_refs.py` and `check_dead.py` are vendored copies of engines shared
+by the repositories of the family; every repository runs its own copy, so no check depends on a
+per-user installation. `check_dead.exceptions` holds the justified dead-code findings.
 
 The ctest entries carry the label `analysis`, so `ctest -LE analysis` leaves them out. An entry
 ends with exit code 77, which ctest reports as skipped, when a tool it needs is missing.
+`test_arch` and `test_docs_refs` are registered in every checkout and run as a step of the CI
+lint job; `test_dead` is registered where the sibling checkouts exist next to the repository.
 
-The check of the Markdown references is not a script of this directory; it belongs to the
-`check-docs-refs` skill, and its command is in the [README](../README.md#quality-checks).
+## check_docs_refs.py: documentation-reference check
+
+Reads every tracked Markdown file and reports a relative link that resolves to no file, and with
+`--strict` a backticked, path-like token that names no tracked file. The truth is the clean
+checkout (`git ls-files`); the settings are in `.check-docs-refs.toml` at the repository root.
+
+```powershell
+python tools/check_docs_refs.py . --strict
+python tools/check_docs_refs.py . --local      # accept generated artifacts in the working tree
+python tools/check_docs_refs.py --selftest
+```
+
+Exit codes: 0 clean, 2 findings, 1 usage or I/O error, 77 selftest skipped.
 
 ## check_arch.py: architecture check
 

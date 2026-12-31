@@ -70,16 +70,17 @@ of `tests/test_slang_math.cpp` only.
 | clang-tidy, classified | `python tools/check_tidy.py` |
 | Architecture contract | `python tools/check_arch.py` |
 | Dead code | `python tools/check_dead.py --family ..` |
-| Documentation references | the `check-docs-refs` script, see [README: Quality checks](README.md#quality-checks) |
+| Documentation references | `python tools/check_docs_refs.py . --strict` |
 | Build and all registered tests | `cmake --build build --target verify` |
 | Everything a release needs | `cmake --build build --target verify-full` |
 
 CI (`.github/workflows/build.yml`) has three jobs that all have to pass: lint (clang-format
-22.1.3, cppcheck, ruff, bandit, actionlint, yamllint), build and test on `windows-latest` with
-clang-cl and `ubuntu-26.04` with g++, and the coverage report. `test_tidy`, `test_arch` and
-`test_dead` carry the label `analysis` and end with exit code 77, reported as skipped, when a
-tool is missing; `test_arch` and `test_dead` are registered only where the check-arch and
-check-dead engines are installed under the user's OpenCode skills directory. Coverage
+22.1.3, cppcheck, ruff, bandit, the architecture and documentation gates, actionlint, yamllint),
+build and test on `windows-latest` with clang-cl and `ubuntu-26.04` with g++, and the coverage
+report. `test_tidy`, `test_arch`, `test_docs_refs` and `test_dead` carry the label `analysis`;
+`test_arch` and `test_docs_refs` are always registered (their engines are vendored in
+`tools/`), `test_dead` where the sibling checkouts exist next to the repository, and an entry
+ends with exit code 77, reported as skipped, when a tool it needs is missing. Coverage
 (`-DSLANGMATH_COVERAGE=ON`, then `python tools/coverage.py`) and the sanitizer option
 (`-DSLANGMATH_SANITIZER=address`, `undefined` or `thread`) need Clang or GCC.
 

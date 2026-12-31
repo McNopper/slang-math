@@ -409,18 +409,18 @@ it, so on a new machine compare the configure output with the table above. The s
 described in [`tools/README.md`](tools/README.md), the architecture contract in
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-The documentation-reference check is not part of CI, and its script is not in this repository: it
-belongs to the `check-docs-refs` skill under the user's OpenCode skills directory, the place
-where CMake also looks for the check-arch and check-dead engines.
+The documentation-reference check is part of CI since its engine is vendored like the other
+two: `tools/check_docs_refs.py` is the same file in every repository of the family.
 
 ```powershell
-python "$env:USERPROFILE/.config/opencode/skills/check-docs-refs/scripts/check_docs_refs.py" . --strict
+python tools/check_docs_refs.py . --strict
 ```
 
 It reads every tracked Markdown file with the settings in `.check-docs-refs.toml` and reports a
 relative link or backticked file path that resolves to no file. Exit code 0 is clean, 2 means
 findings. A file that is not yet added to git is neither scanned nor found, so add a new
-document before checking it.
+document before checking it. The check is registered as the CTest test `test_docs_refs`
+(label `analysis`) and runs as a step of the CI lint job.
 
 ## Conventions
 
@@ -464,8 +464,8 @@ document before checking it.
   code, do not extend the ignore lists. `tools/check_dead.exceptions` lists justified findings
   only, with a reason; real dead code is deleted.
 - Documentation follows the code: a relative link or a backticked file path in a Markdown file
-  points to an existing file. The `check-docs-refs` script verifies this with the settings in
-  `.check-docs-refs.toml`; it is run by hand and is not part of CI
+  points to an existing file. `python tools/check_docs_refs.py . --strict` verifies this with the
+  settings in `.check-docs-refs.toml`; it is registered as `test_docs_refs` and runs in CI
   ([Quality checks](#quality-checks)).
 
 ## Repository layout
