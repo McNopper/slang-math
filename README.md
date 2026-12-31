@@ -102,12 +102,20 @@ target_link_libraries(my_target PRIVATE slang-math::slang-math)
 ## Types
 
 All types are tightly packed and default-constructible: vectors and matrices to zero,
-`quaternion` to the identity. Constructors, `==`, `m * v`, `cross`, `T::identity()` and the
-`constexpr` quaternion functions (`dot`, `conjugate`, `q * q`, `q * v`, `toFloat3x3`) work in
-constant expressions. The generic vector operators and the free functions that loop over
-`operator[]` are declared `constexpr` as well, but do not work there: they index past the first
-member with `(&x)[i]`, which a constant expression is not allowed to do (the indexing is
-described under [Conventions](#conventions)).
+`quaternion` to the identity. Constructors, `==`, `m * v`, `cross`, the scalar `clamp`,
+`saturate` and `lerp`, `T::identity()` and the `constexpr` quaternion functions (`dot`,
+`conjugate`, `q * q`, `q * v`, `toFloat3x3`) work in constant expressions. The generic free
+functions of `functions.hpp` are only partly `constexpr` (counted on 2026-12-31): of the 51
+definitions templated over `vec`, `float_vec` or `square_mat`, 11 are — `dot`, `min`, `max`, the
+two vector `clamp` overloads, `saturate`, the two vector `lerp` overloads, `reflect`,
+`transpose` and the matrix product — and the other 40 are plain `inline`; the size-specialized
+`determinant` overloads and `toFloat2x2`/`toFloat3x3(float4x4)` are `constexpr` as well (the list
+is the contract row in
+[ARCHITECTURE.md](ARCHITECTURE.md#the-library-contract)). The generic vector operators and every
+one of these functions read their elements through `operator[]`, so although they are declared
+`constexpr` they do not work in a constant expression: they index past the first member with
+`(&x)[i]`, which a constant expression is not allowed to do (the indexing is described under
+[Conventions](#conventions)).
 
 | Type | Components | Size | Notes |
 |---|---|---|---|
@@ -129,8 +137,13 @@ described under [Conventions](#conventions)).
   Matrices and `quaternion` also provide `T::identity()`.
 - Component names: only `xyzw` and `rgba`, the two sets Slang offers. GLSL's `stpq` is
   deliberately absent. The second set of names is an anonymous struct inside a union, a language
-  extension that clang-cl, Clang and GCC accept; a scoped pragma suppresses the `-Wpedantic`
-  diagnostic for it. MSVC's own compiler front end, `cl`, is not supported: it warns about the
+  extension that clang-cl, Clang and GCC accept; a scoped `#pragma GCC diagnostic ignored
+  "-Wpedantic"` around the union silences the pedantic diagnostic. `tests/CMakeLists.txt`
+  additionally passes `-Wno-language-extension-token` to Clang (compiler ID `Clang` or
+  `AppleClang`); with Clang 22.1.3 the headers and the test translation unit also compile
+  without it under `/W4 /WX /permissive-` and under `-Wall -Wextra -Werror -Wpedantic`
+  (2026-12-31), so the flag guards other Clang versions and is not a requirement of the
+  headers. MSVC's own compiler front end, `cl`, is not supported: it warns about the
   unknown `GCC` pragma and about the nameless struct, so it cannot build the headers with
   warnings as errors.
 - Equality: `==` compares all components.
@@ -326,11 +339,13 @@ overloads above. There is no `toQuaternion` overload for `float4x4`; use `toQuat
 |---|---|
 | `include/slang-math/` | The library: the headers listed in [Using the library](#using-the-library). |
 | `tests/` | The GoogleTest suite in `tests/test_slang_math.cpp`, its CMake file and `tests/.clang-tidy`, the clang-tidy profile of the test code (the root profile without the checks that misjudge the GoogleTest macros). |
-| `tools/` | `check_arch.py`, `check_dead.py`, `check_tidy.py`, `coverage.py` and `check_dead.exceptions`; see [`tools/README.md`](tools/README.md). |
+| `tools/` | `check_arch.py`, `check_dead.py`, `check_docs_refs.py`, `check_tidy.py`, `coverage.py`, `check_dead.exceptions`, the Mermaid gate in `tools/mermaid/`, and their description in `tools/README.md`; see [`tools/README.md`](tools/README.md). |
 | `cmake/cppcheck.cmake` | The CMake targets `cppcheck`, `cppcheck-strict` and `cppcheck-xml`. |
 | `.github/workflows/build.yml` | Continuous integration. |
+| `.github/FUNDING.yml` | The GitHub Sponsors profile of the repository. |
 | `CMakePresets.json` | The `win` presets for configure, build and test. |
 | `CMakeLists.txt` | The interface target, the optional targets and the ctest entries. |
+| `LICENSE` | The MIT license of the library. |
 | `ARCHITECTURE.md` | The detailed design and the module contract: the include contract of the headers. |
 | `AGENTS.md` | The orientation for coding agents. |
 | `PLAN.md` | Open work, known limitations and release history. |
@@ -377,10 +392,25 @@ A `ctest` run contains:
 - 92 GoogleTest cases from `tests/test_slang_math.cpp`, one ctest entry each: vector arithmetic
   and the component aliases, the matrix and quaternion round trips, every function family, the
   projection and view round trips, and the concepts as compile-time assertions.
-- Up to three analysis entries with the label `analysis`: `test_tidy`, `test_arch` and
-  `test_dead` (see [Quality checks](#quality-checks)). `ctest -LE analysis` runs only the unit
-  tests. An analysis entry ends with exit code 77, which ctest reports as skipped, when a tool it
-  needs is missing.
+- Up to four analysis entries with the label `analysis`: `test_tidy`, `test_arch` and
+  `test_docs_refs` in every checkout (their engines are vendored in `tools/`), and `test_dead`
+  where the sibling repositories exist next to this one (see [Quality checks](#quality-checks)).
+  `ctest -LE analysis` runs only the unit tests. An analysis entry ends with exit code 77, which
+  ctest reports as skipped, when a tool it needs is missing.
+
+The analysis and formatting targets are switched by five options, defined only when slang-math
+is the top-level project:
+
+| CMake option | Default | Effect |
+|---|---|---|
+| `ENABLE_CLANG_TIDY` | `ON` | Defines the `tidy` target when `clang-tidy` is found. Needs Ninja or Makefiles with Clang or GCC. |
+| `ENABLE_CLANG_TIDY_IN_BUILD` | `OFF` | Runs clang-tidy alongside the compiler on every translation unit instead of as a separate target. |
+| `ENABLE_CLANG_FORMAT` | `ON` | Defines the `format` target, which applies clang-format, and `format-check`, which fails on a difference, when `clang-format` is found. |
+| `ENABLE_CPPCHECK` | `ON` | Includes `cmake/cppcheck.cmake`, which defines the `cppcheck`, `cppcheck-strict` and `cppcheck-xml` targets. Needs Ninja or Makefiles with Clang or GCC. |
+| `ENABLE_CPPCHECK_IN_BUILD` | `OFF` | Runs cppcheck alongside the compiler on every translation unit. |
+
+The aggregate targets `verify` (build and test) and `verify-full` (verify, plus `format-check`,
+`tidy` and `cppcheck`, each only when its target exists) are defined next to them.
 
 Optional build configurations:
 
@@ -396,7 +426,7 @@ and on manual dispatch, with three jobs that all have to pass:
 
 | Job | Runs on | Steps |
 |---|---|---|
-| `lint` | `ubuntu-latest` | clang-format 22.1.3 in check mode over `include/` and `tests/`; cppcheck (`warning`, `portability`) over `include/`, where one line of severity `error` fails the job; the known `objectIndex` warnings are printed and do not fail it; `ruff check tools/` with the rules in `ruff.toml`; `bandit -r tools/` with a fixed skip list; `actionlint` on the workflow file and `yamllint -d relaxed` on the workflow directory, where the long lines are warnings that do not fail the job. |
+| `lint` | `ubuntu-latest` | clang-format 22.1.3 in check mode over `include/` and `tests/`; cppcheck (`warning`, `portability`) over `include/`, where one line of severity `error` fails the job; the known `objectIndex` warnings are printed and do not fail it; `ruff check tools/` with the rules in `ruff.toml`; `bandit -r tools/` with a fixed skip list; the architecture gate (`python tools/check_arch.py --repo . --doc ARCHITECTURE.md`) and the documentation gate (`python tools/check_docs_refs.py . --strict`), the same commands as `test_arch` and `test_docs_refs`; the Mermaid gate (`npm ci`, then `node check_mermaid.mjs ../..` in `tools/mermaid`: every Mermaid block of the tracked Markdown must parse and render with the pinned Mermaid 13); `actionlint` on the workflow file and `yamllint -d relaxed` on the workflow directory, where the long lines are warnings that do not fail the job. |
 | `build` | `windows-latest` with clang-cl, `ubuntu-26.04` with g++ | Release build with Ninja, then `ctest --test-dir build --output-on-failure`. |
 | `coverage` | `ubuntu-26.04` with clang | Builds `build/coverage` with `-DSLANGMATH_COVERAGE=ON` and runs `python tools/coverage.py --skip-build`. Fails when a test fails or no report is produced. |
 
@@ -416,6 +446,7 @@ All checks, run locally from the repository root:
 | clang-tidy, classified | `python tools/check_tidy.py` or `ctest -R test_tidy` | a configured `build/` directory and the Visual Studio LLVM component |
 | Architecture | `python tools/check_arch.py` or `ctest -R test_arch` | Python 3 |
 | Dead code | `python tools/check_dead.py --family ..` or `ctest -R test_dead` | Python 3 |
+| Documentation references | `python tools/check_docs_refs.py . --strict` or `ctest -R test_docs_refs` | Python 3 |
 | Coverage | `python tools/coverage.py` | the LLVM tools `llvm-profdata` and `llvm-cov`; the script configures and builds `build/coverage` itself |
 | Build and all registered tests | `cmake --build build --target verify` | |
 | Build, all registered tests, the formatting check, plain clang-tidy and cppcheck | `cmake --build build --target verify-full` | `clang-format`, `clang-tidy` and `cppcheck` installed, and Ninja or Makefiles with a Clang or GNU compiler |
@@ -427,17 +458,22 @@ it, so on a new machine compare the configure output with the table above. The s
 described in [`tools/README.md`](tools/README.md), the architecture contract in
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-The documentation-reference check is part of CI since its engine is vendored like the other
-two: `tools/check_docs_refs.py` is the same file in every repository of the family.
+The documentation-reference check is part of CI: `tools/check_docs_refs.py` is the same
+vendored engine in every repository of the family.
 
 ```powershell
 python tools/check_docs_refs.py . --strict
 ```
 
-It reads every tracked Markdown file with the settings in `.check-docs-refs.toml` and reports a
-relative link or backticked file path that resolves to no file. Exit code 0 is clean, 2 means
-findings. A file that is not yet added to git is neither scanned nor found, so add a new
-document before checking it. The check is registered as the CTest test `test_docs_refs`
+It reads every tracked Markdown file except the ones in `skip_files` of
+`.check-docs-refs.toml` — here `PLAN.md`, which records historical commands, generated artifacts
+and external paths — and resolves against the clean checkout (`git ls-files`); a file that is not
+yet added to git is neither scanned nor found, so add a new document before checking it. Every
+relative link must resolve. A backticked token counts as a repository path, and must resolve as
+well, when it starts with one of the configured `prefixes` (`tools/`, `include/`, `tests/`), ends
+with one of the listed `extensions`, or contains a slash; a path under a sibling repository
+(`Harmonia/...`) or under `build/` resolves by declaration (`siblings`, `generated`). Exit code 0
+is clean, 2 means findings. The check is registered as the CTest test `test_docs_refs`
 (label `analysis`) and runs as a step of the CI lint job.
 
 ## Conventions

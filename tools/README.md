@@ -7,6 +7,7 @@ marked diagram section of `ARCHITECTURE.md`.
 | Script | Purpose | ctest entry |
 |---|---|---|
 | `check_arch.py` | Compares the include graph of the headers with the contract in `ARCHITECTURE.md`. | `test_arch` |
+| `check_docs_refs.py` | Checks every tracked Markdown file: relative links and, with `--strict`, backticked repository paths must resolve. | `test_docs_refs` |
 | `check_dead.py` | Reports orphan headers, never-compiled sources and unused FetchContent declarations. | `test_dead` |
 | `check_tidy.py` | Runs clang-tidy over the compilation database and classifies the findings. | `test_tidy` |
 | `coverage.py` | Builds the instrumented tree, runs the tests and prints a coverage report. | none |
@@ -51,9 +52,13 @@ Exit codes: 0 clean, 1 violations, 2 contract or usage error, 77 nothing to scan
 
 ### check_docs_refs.py
 
-Reads every tracked Markdown file and reports a relative link that resolves to no file, and with
-`--strict` a backticked, path-like token that names no tracked file. The truth is the clean
-checkout (`git ls-files`); the settings are in `.check-docs-refs.toml` at the repository root.
+Reads every tracked Markdown file except those in `skip_files` (here `PLAN.md`) and reports a
+relative link that resolves to no file, and with `--strict` a backticked, path-like token that
+names no tracked file. A backticked token is path-like when it starts with one of `prefixes`
+(here `tools/`, `include/`, `tests/`), ends with one of `extensions` or contains a slash; a path
+under a sibling repository (`siblings`) or under a `generated` prefix such as `build/` resolves
+by declaration. The truth is the clean checkout (`git ls-files`); the settings are in
+`.check-docs-refs.toml` at the repository root.
 
 ```powershell
 python tools/check_docs_refs.py . --strict
