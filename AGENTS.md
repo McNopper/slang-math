@@ -77,10 +77,11 @@ The same with the presets (Ninja, Release, clang-cl, Windows only): `cmake --pre
 CI (`.github/workflows/build.yml`) has three jobs that all have to pass: lint (clang-format
 22.1.3, cppcheck, ruff, bandit, the architecture and documentation gates, the Mermaid check,
 actionlint, yamllint), build and test on `windows-latest` with clang-cl and `ubuntu-26.04` with
-g++, and the coverage report. `test_tidy`, `test_arch`, `test_docs_refs` and `test_dead` carry
+g++, and the coverage report. `test_tidy`, `test_arch`, `test_docs_refs`, `test_mermaid` and `test_dead` carry
 the label `analysis`;
 `test_arch` and `test_docs_refs` are always registered (their engines are vendored in
-`tools/`), `test_dead` where the sibling checkouts exist next to the repository, and an entry
+`tools/`), `test_mermaid` where Node and the Mermaid install exist (`npm ci` in
+`tools/mermaid`), `test_dead` where the sibling checkouts exist next to the repository, and an entry
 ends with exit code 77, reported as skipped, when a tool it needs is missing. Coverage
 (`-DSLANGMATH_COVERAGE=ON`, then `python tools/coverage.py`) and the sanitizer option
 (`-DSLANGMATH_SANITIZER=address`, `undefined` or `thread`) need Clang or GCC.

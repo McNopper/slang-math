@@ -393,7 +393,8 @@ A `ctest` run contains:
   and the component aliases, the matrix and quaternion round trips, every function family, the
   projection and view round trips, and the concepts as compile-time assertions.
 - Up to four analysis entries with the label `analysis`: `test_tidy`, `test_arch` and
-  `test_docs_refs` in every checkout (their engines are vendored in `tools/`), and `test_dead`
+  `test_docs_refs` in every checkout (their engines are vendored in `tools/`), `test_mermaid` where
+  Node and the Mermaid install exist (`npm ci` in `tools/mermaid`), and `test_dead`
   where the sibling repositories exist next to this one (see [Quality checks](#quality-checks)).
   `ctest -LE analysis` runs only the unit tests. An analysis entry ends with exit code 77, which
   ctest reports as skipped, when a tool it needs is missing.
@@ -447,6 +448,7 @@ All checks, run locally from the repository root:
 | Architecture | `python tools/check_arch.py` or `ctest -R test_arch` | Python 3 |
 | Dead code | `python tools/check_dead.py --family ..` or `ctest -R test_dead` | Python 3 |
 | Documentation references | `python tools/check_docs_refs.py . --strict` or `ctest -R test_docs_refs` | Python 3 |
+| Mermaid diagrams (v13) | `node tools/mermaid/check_mermaid.mjs ..` or `ctest -R test_mermaid` after `npm ci` in `tools/mermaid` | Node 20 or newer |
 | Coverage | `python tools/coverage.py` | the LLVM tools `llvm-profdata` and `llvm-cov`; the script configures and builds `build/coverage` itself |
 | Build and all registered tests | `cmake --build build --target verify` | |
 | Build, all registered tests, the formatting check, plain clang-tidy and cppcheck | `cmake --build build --target verify-full` | `clang-format`, `clang-tidy` and `cppcheck` installed, and Ninja or Makefiles with a Clang or GNU compiler |
