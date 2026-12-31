@@ -34,7 +34,7 @@ Two rules apply and are checked against the code:
 
 1. No cyclic `#include` dependencies. The check works per file: any group of headers that include
    each other in a cycle fails, also when the cycle happens to compile.
-2. Nothing from downstream. slang-math is the root of the rendering family: no header may include
+2. Nothing from downstream. slang-math is the root of the family: no header may include
    anything from Aether, Harmonia, Theia or Hyperion.
 
 The same check also fails a header that belongs to no module, a file of 1000 lines or more, and a
@@ -172,4 +172,4 @@ inconsistent, 77 nothing to scan. The output lines are described in
 - How to change a contract, with the procedure and the `--derive` draft, is the same in every
   repository of the family; [Harmonia's ARCHITECTURE.md][harmonia-change] describes it once.
 
-[harmonia-change]: https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md#how-to-change-the-contract
+[harmonia-change]: https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md#changing-the-contract

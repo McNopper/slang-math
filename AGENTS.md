@@ -1,6 +1,6 @@
 # AGENTS.md — slang-math
 
-Short orientation for coding agents that work in this repository. The complete documentation is
+Short orientation for coding agents working in this repository. The reference for people is
 the [README](README.md); this file points the way and lists the facts that are easy to get wrong.
 Open work, known limitations and the release history are in [PLAN.md](PLAN.md).
 
@@ -17,19 +17,19 @@ slang-math → Aether → Harmonia → Theia and Hyperion. Aether and Harmonia f
 
 | Topic | Read |
 |---|---|
-| The five repositories and how they depend on each other | [README: The rendering family](README.md#the-rendering-family) |
+| The five repositories and how they depend on each other | [README: The repository family](README.md#the-repository-family) |
 | The architecture of the whole engine (system, software; static and dynamic views) | [Harmonia's ARCHITECTURE.md](https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md) |
 | Including the library, the CMake target, what each header holds | [README: Using the library](README.md#using-the-library) |
 | Types, sizes, constructors; row-major layout and the upload rule | [README: Types](README.md#types), [README: Matrix layout](README.md#matrix-layout) |
 | Which names exist and which functions have scalar forms | [README: Naming rules](README.md#naming-rules) |
-| Every function with its arguments and its behaviour in special cases | [README: Functions](README.md#functions) |
+| Every function with its arguments and its behavior in special cases | [README: Functions](README.md#functions) |
 | Presets, build options, what the test suite covers | [README: Build and test](README.md#build-and-test) |
 | Lint, static analysis, coverage, documentation references, what CI runs | [README: Quality checks](README.md#quality-checks) |
 | Commits, version bumps, the family release order | [README: Conventions](README.md#conventions) |
 | The library's place in the family, its contract and the include rules of the headers | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Every tool: purpose, call, output, exit codes | [tools/README.md](tools/README.md) |
 
-## Facts that are easy to get wrong
+## Gotchas
 
 - Matrices are stored row-major, like the Slang matrices in the family's shaders, which are
   compiled with `-matrix-layout-row-major`. `m[row][col]` means the same as in Slang,

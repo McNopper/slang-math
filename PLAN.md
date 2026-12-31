@@ -9,7 +9,7 @@ record is the release history below and `git log`.
 ## Context
 
 slang-math is the header-only C++20 math library at the base of a family of five rendering
-repositories (roles and dependency diagram: [The rendering family](README.md#the-rendering-family)).
+repositories (roles and dependency diagram: [The repository family](README.md#the-repository-family)).
 The family uses OpenPBR 1.1.2 as its single material model and works towards Theia producing the
 unbiased images of Hyperion. slang-math's part is a complete, consistent math package with
 Slang/HLSL naming. The plans of the other repositories are `Aether/PLAN.md`, `Harmonia/PLAN.md`,

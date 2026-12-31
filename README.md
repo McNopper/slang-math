@@ -12,28 +12,29 @@ The library has no source files and depends only on the C++ standard library. Ev
 the headers under `include/slang-math/`, in namespace `sm`. It is the base dependency of a family
 of five rendering repositories.
 
-- [The rendering family](#the-rendering-family)
+- [The repository family](#the-repository-family)
 - [Using the library](#using-the-library)
 - [Types](#types)
 - [Matrix layout](#matrix-layout)
 - [Naming rules](#naming-rules)
 - [Functions](#functions)
+- [Repository layout](#repository-layout)
 - [Build and test](#build-and-test)
 - [Quality checks](#quality-checks)
 - [Conventions](#conventions)
-- [Repository layout](#repository-layout)
-- [Further reading](#further-reading)
+- [Where to read more](#where-to-read-more)
 
-## The rendering family
+## The repository family
 
-slang-math is the root of a five-repository rendering engine: slang-math (this repository, the
-math library), Aether (the file formats), Harmonia (the shared Vulkan library), Theia (the
-real-time renderer) and Hyperion (the offline path tracer and reference renderer). Every
-dependency points one way, slang-math → Aether → Harmonia → Theia and Hyperion, so the library
-includes nothing of the family and nothing outside the standard library. Aether and Harmonia
-fetch slang-math with CMake FetchContent and pin a release tag; Theia and Hyperion receive it
-through them. The architecture of the whole engine, top-down with static and dynamic views, is
-described once in [Harmonia's ARCHITECTURE.md](https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md);
+slang-math is the root of the family, five repositories that form the engine: slang-math (this
+repository, the header-only math library), Aether (the file-format library), Harmonia (the
+shared Vulkan library), Theia (the real-time renderer) and Hyperion (the offline path tracer and
+the reference renderer). Every dependency points one way, slang-math → Aether → Harmonia →
+Theia and Hyperion, so the library includes nothing of the family and nothing outside the
+standard library. Aether and Harmonia fetch slang-math with CMake FetchContent and pin a release
+tag; Theia and Hyperion receive it through them. The architecture of the whole engine, top-down
+with static and dynamic views, is described once in
+[Harmonia's ARCHITECTURE.md](https://github.com/McNopper/Harmonia/blob/main/ARCHITECTURE.md);
 how the library is consumed and what it fixes is in [ARCHITECTURE.md](ARCHITECTURE.md), and the
 function reference in this README. The scene and material file formats belong to
 [Aether](https://github.com/McNopper/Aether/blob/main/README.md).
@@ -198,9 +199,9 @@ even for vectors.
 In the tables, *float vectors* are `float2`, `float3` and `float4`. *Any vector* also includes
 `uint2`, `uint3` and `uint4`. All types and functions are in namespace `sm`.
 
-### Behaviour in special cases
+### Behavior in special cases
 
-| Case | Behaviour |
+| Case | Behavior |
 |---|---|
 | `normalize(v)` with a zero-length vector | returns the zero vector |
 | `normalize(q)` with a zero quaternion | returns the identity quaternion |
@@ -318,6 +319,23 @@ overloads above. There is no `toQuaternion` overload for `float4x4`; use `toQuat
 | `pi<float>()` | π | `functions.hpp` | `radians`, `degrees` |
 | `kSingularEpsilon` | `1e-10` | `functions.hpp` | the singular-matrix test of `inverse` |
 | `kSlerpParallelThreshold` | `0.9995` | `quaternion.hpp` | the fallback of `slerp` to normalized linear interpolation |
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `include/slang-math/` | The library: the headers listed in [Using the library](#using-the-library). |
+| `tests/` | The GoogleTest suite in `tests/test_slang_math.cpp`, its CMake file and `tests/.clang-tidy`, the clang-tidy profile of the test code (the root profile without the checks that misjudge the GoogleTest macros). |
+| `tools/` | `check_arch.py`, `check_dead.py`, `check_tidy.py`, `coverage.py` and `check_dead.exceptions`; see [`tools/README.md`](tools/README.md). |
+| `cmake/cppcheck.cmake` | The CMake targets `cppcheck`, `cppcheck-strict` and `cppcheck-xml`. |
+| `.github/workflows/build.yml` | Continuous integration. |
+| `CMakePresets.json` | The `win` presets for configure, build and test. |
+| `CMakeLists.txt` | The interface target, the optional targets and the ctest entries. |
+| `ARCHITECTURE.md` | The detailed design and the module contract: the include contract of the headers. |
+| `AGENTS.md` | The orientation for coding agents. |
+| `PLAN.md` | Open work, known limitations and release history. |
+| `.check-docs-refs.toml` | The settings of the documentation-reference check. |
+| `.clang-format`, `.clang-tidy`, `.yamllint`, `.github/actionlint.yaml`, `ruff.toml`, `cppcheck.supp` | Tool configuration. |
 
 ## Build and test
 
@@ -468,29 +486,12 @@ document before checking it. The check is registered as the CTest test `test_doc
   settings in `.check-docs-refs.toml`; it is registered as `test_docs_refs` and runs in CI
   ([Quality checks](#quality-checks)).
 
-## Repository layout
+## Where to read more
 
-| Path | Content |
-|---|---|
-| `include/slang-math/` | The library: the headers listed in [Using the library](#using-the-library). |
-| `tests/` | The GoogleTest suite in `tests/test_slang_math.cpp`, its CMake file and `tests/.clang-tidy`, the clang-tidy profile of the test code (the root profile without the checks that misjudge the GoogleTest macros). |
-| `tools/` | `check_arch.py`, `check_dead.py`, `check_tidy.py`, `coverage.py` and `check_dead.exceptions`; see [`tools/README.md`](tools/README.md). |
-| `cmake/cppcheck.cmake` | The CMake targets `cppcheck`, `cppcheck-strict` and `cppcheck-xml`. |
-| `.github/workflows/build.yml` | Continuous integration. |
-| `CMakePresets.json` | The `win` presets for configure, build and test. |
-| `CMakeLists.txt` | The interface target, the optional targets and the ctest entries. |
-| `ARCHITECTURE.md` | The include contract of the headers. |
-| `AGENTS.md` | Short orientation for coding agents. |
-| `PLAN.md` | Open work, known limitations and release history. |
-| `.check-docs-refs.toml` | The settings of the documentation-reference check. |
-| `.clang-format`, `.clang-tidy`, `.yamllint`, `.github/actionlint.yaml`, `ruff.toml`, `cppcheck.supp` | Tool configuration. |
-
-## Further reading
-
-- [`AGENTS.md`](AGENTS.md): short orientation for coding agents.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): the include contract of the headers and how it is checked.
+- [`AGENTS.md`](AGENTS.md): the orientation for coding agents.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): the detailed design and the module contract, the include contract of the headers, and how it is checked.
 - [`PLAN.md`](PLAN.md): open work, known limitations and release history.
-- [`tools/README.md`](tools/README.md): what each Python tool does, how to call it and how to read its output.
+- [`tools/README.md`](tools/README.md): every tool: what it does, how to call it and how to read its output.
 - [Slang user guide, conventional language features](https://shader-slang.com/slang/user-guide/conventional-features.html): the vector and matrix types, and the two swizzle sets `xyzw` and `rgba` (not GLSL's `stpq`).
 - [Slang user guide, matrix layout](https://shader-slang.com/slang/user-guide/a1-01-matrix-layout.html): the default layouts, the `-matrix-layout-row-major` option and the two `mul` conventions.
 - [HLSL matrix packing](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-per-component-math): the `row_major` and `column_major` storage qualifiers.

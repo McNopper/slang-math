@@ -20,21 +20,12 @@ ends with exit code 77, which ctest reports as skipped, when a tool it needs is 
 `test_arch` and `test_docs_refs` are registered in every checkout and run as a step of the CI
 lint job; `test_dead` is registered where the sibling checkouts exist next to the repository.
 
-## check_docs_refs.py: documentation-reference check
+## Repository checks
 
-Reads every tracked Markdown file and reports a relative link that resolves to no file, and with
-`--strict` a backticked, path-like token that names no tracked file. The truth is the clean
-checkout (`git ls-files`); the settings are in `.check-docs-refs.toml` at the repository root.
+The five scripts of this section are the repository checks that every repository of the family
+carries.
 
-```powershell
-python tools/check_docs_refs.py . --strict
-python tools/check_docs_refs.py . --local      # accept generated artifacts in the working tree
-python tools/check_docs_refs.py --selftest
-```
-
-Exit codes: 0 clean, 2 findings, 1 usage or I/O error, 77 selftest skipped.
-
-## check_arch.py: architecture check
+### check_arch.py
 
 The contract and what it enforces in this repository are described in
 [`ARCHITECTURE.md`](../ARCHITECTURE.md).
@@ -58,7 +49,21 @@ gives `contract error: ...`.
 
 Exit codes: 0 clean, 1 violations, 2 contract or usage error, 77 nothing to scan.
 
-## check_dead.py: dead-code check
+### check_docs_refs.py
+
+Reads every tracked Markdown file and reports a relative link that resolves to no file, and with
+`--strict` a backticked, path-like token that names no tracked file. The truth is the clean
+checkout (`git ls-files`); the settings are in `.check-docs-refs.toml` at the repository root.
+
+```powershell
+python tools/check_docs_refs.py . --strict
+python tools/check_docs_refs.py . --local      # accept generated artifacts in the working tree
+python tools/check_docs_refs.py --selftest
+```
+
+Exit codes: 0 clean, 2 findings, 1 usage or I/O error, 77 selftest skipped.
+
+### check_dead.py
 
 Three checks. Each finding is a hint and needs a decision before anything is deleted:
 
@@ -92,7 +97,7 @@ A finding is justified in `tools/check_dead.exceptions`, one entry per line:
 
 Exit codes: 0 clean, 1 findings, 77 nothing to scan.
 
-## check_tidy.py: clang-tidy
+### check_tidy.py
 
 Runs clang-tidy in parallel over every project translation unit in
 `build/compile_commands.json` (default: one worker per CPU minus two, at least four) and
@@ -114,7 +119,7 @@ The classification follows `WarningsAsErrors` in `.clang-tidy`:
 | `clang-diagnostic-*`, `clang-analyzer-*`, `bugprone-*` | fail the run |
 | every other check (`modernize-*`, `performance-*`, `portability-*`) | listed under `report-only findings (not failing)` |
 
-The only project translation unit is the test target, so clang-tidy analyses the headers with
+The only project translation unit is the test target, so clang-tidy analyzes the headers with
 the profile next to that target, `tests/.clang-tidy`: the root profile without
 `clang-analyzer-*` and without two further `bugprone-*` checks,
 `bugprone-unchecked-optional-access` and `bugprone-random-generator-seed`. The header comment of
@@ -127,7 +132,7 @@ translation unit is written to `clang_tidy.log` next to the database.
 
 Exit codes: 0 clean, 1 error-category findings, 77 clang-tidy or the database is missing.
 
-## coverage.py: coverage report
+### coverage.py
 
 Runs the coverage lane for a build configured with `-DSLANGMATH_COVERAGE=ON`:
 
