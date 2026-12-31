@@ -84,7 +84,7 @@ include(FetchContent)
 FetchContent_Declare(
     slang_math
     GIT_REPOSITORY https://github.com/McNopper/slang-math.git
-    GIT_TAG v1.0.0                       # a release tag
+    GIT_TAG v1.0.0-pre-alpha             # a release tag
 )
 FetchContent_MakeAvailable(slang_math)
 
@@ -335,7 +335,7 @@ overloads above. There is no `toQuaternion` overload for `float4x4`; use `toQuat
 | `AGENTS.md` | The orientation for coding agents. |
 | `PLAN.md` | Open work, known limitations and release history. |
 | `.check-docs-refs.toml` | The settings of the documentation-reference check. |
-| `.clang-format`, `.clang-tidy`, `.yamllint`, `.github/actionlint.yaml`, `ruff.toml`, `cppcheck.supp` | Tool configuration. |
+| `.clang-format`, `.clang-tidy`, `.github/actionlint.yaml`, `ruff.toml`, `cppcheck.supp` | Tool configuration. |
 
 ## Build and test
 
