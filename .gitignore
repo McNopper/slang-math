@@ -69,3 +69,6 @@ Testing/
 .cache/
 __pycache__/
 .ruff_cache/
+# Mermaid diagram gate: the pinned npm install of tools/mermaid
+node_modules/
+tools/mermaid/node_modules/
