@@ -400,8 +400,9 @@ A `ctest` run contains:
 - 92 GoogleTest cases from `tests/test_slang_math.cpp`, one ctest entry each: vector arithmetic
   and the component aliases, the matrix and quaternion round trips, every function family, the
   projection and view round trips, and the concepts as compile-time assertions.
-- Up to four analysis entries with the label `analysis`: `test_tidy`, `test_arch` and
-  `test_docs_refs` in every checkout (their engines are vendored in `tools/`), `test_mermaid` where
+- Up to six analysis entries with the label `analysis`: `test_tidy`, `test_arch`,
+  `test_docs_refs`, `test_seams` and `test_check_seams` in every checkout (their engines are
+  vendored in `tools/`), `test_mermaid` where
   Node and the Mermaid install exist (`npm ci` in `tools/mermaid`), and `test_dead`
   where the sibling repositories exist next to this one (see [Quality checks](#quality-checks)).
   `ctest -LE analysis` runs only the unit tests. An analysis entry ends with exit code 77, which
@@ -435,7 +436,7 @@ and on manual dispatch, with three jobs that all have to pass:
 
 | Job | Runs on | Steps |
 |---|---|---|
-| `lint` | `ubuntu-latest` | clang-format 22.1.3 in check mode over `include/` and `tests/`; cppcheck (`warning`, `portability`) over `include/`, where one line of severity `error` fails the job; the known `objectIndex` warnings are printed and do not fail it; `ruff check tools/` with the rules in `ruff.toml`; `bandit -r tools/` with a fixed skip list; the architecture gate (`python tools/check_arch.py --repo . --doc ARCHITECTURE.md`) and the documentation gate (`python tools/check_docs_refs.py . --strict`), the same commands as `test_arch` and `test_docs_refs`; the Mermaid gate (`npm ci`, then `node check_mermaid.mjs ../..` in `tools/mermaid`: every Mermaid block of the tracked Markdown must parse and render with the pinned Mermaid 13); `actionlint` on the workflow file and `yamllint -d relaxed` on the workflow directory, where the long lines are warnings that do not fail the job. |
+| `lint` | `ubuntu-latest` | clang-format 22.1.3 in check mode over `include/` and `tests/`; cppcheck (`warning`, `portability`) over `include/`, where one line of severity `error` fails the job; the known `objectIndex` warnings are printed and do not fail it; `ruff check tools/` with the rules in `ruff.toml`; `bandit -r tools/` with a fixed skip list; the architecture gate (`python tools/check_arch.py --repo . --doc ARCHITECTURE.md`), the seam gate (`python tools/check_seams.py --repo .`) and the documentation gate (`python tools/check_docs_refs.py . --strict`), the same commands as `test_arch`, `test_seams` and `test_docs_refs`; the Mermaid gate (`npm ci`, then `node check_mermaid.mjs ../..` in `tools/mermaid`: every Mermaid block of the tracked Markdown must parse and render with the pinned Mermaid 13); `actionlint` on the workflow file and `yamllint -d relaxed` on the workflow directory, where the long lines are warnings that do not fail the job. |
 | `build` | `windows-latest` with clang-cl, `ubuntu-26.04` with g++ | Release build with Ninja, then `ctest --test-dir build --output-on-failure`. |
 | `coverage` | `ubuntu-26.04` with clang | Builds `build/coverage` with `-DSLANGMATH_COVERAGE=ON` and runs `python tools/coverage.py --skip-build`. Fails when a test fails or no report is produced. |
 
@@ -454,6 +455,7 @@ All checks, run locally from the repository root:
 | actionlint, yamllint | `actionlint .github/workflows/build.yml` and `yamllint -d relaxed .github/workflows/` | |
 | clang-tidy, classified | `python tools/check_tidy.py` or `ctest -R test_tidy` | a configured `build/` directory and the Visual Studio LLVM component |
 | Architecture | `python tools/check_arch.py` or `ctest -R test_arch` | Python 3 |
+| Seams | `python tools/check_seams.py --repo .` or `ctest -R test_seams` | Python 3 |
 | Dead code | `python tools/check_dead.py --family ..` or `ctest -R test_dead` | Python 3 |
 | Documentation references | `python tools/check_docs_refs.py . --strict` or `ctest -R test_docs_refs` | Python 3 |
 | Mermaid diagrams (v13) | `node tools/mermaid/check_mermaid.mjs ..` or `ctest -R test_mermaid` after `npm ci` in `tools/mermaid` | Node 20 or newer |

@@ -153,6 +153,7 @@ python tools/check_arch.py            # check the code against this document
 python tools/check_arch.py --report   # also print the layer, the declared and measured edges, and smells
 python tools/check_arch.py --json     # the same summary as JSON
 python tools/check_arch.py --diagram  # regenerate the marked diagram section from the contract
+python tools/check_seams.py --repo .  # the seam gate: the include rules of tools/check_seams.toml
 ```
 
 ctest runs the check as `test_arch` (label `analysis`), with explicit `--repo` and `--doc`

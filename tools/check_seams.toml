@@ -1,0 +1,8 @@
+# check_seams contract - slang-math, the base layer.
+#
+# The math library includes nothing of the family: every other repository
+# builds on it.
+
+[[seam]]
+name = "base-layer"
+forbidden = ["aether/", "harmonia/", "theia/", "hyperion/"]

@@ -9,21 +9,23 @@ marked diagram section of `ARCHITECTURE.md`.
 | `check_arch.py` | Compares the include graph of the headers with the contract in `ARCHITECTURE.md`. | `test_arch` |
 | `check_docs_refs.py` | Checks every tracked Markdown file: relative links and, with `--strict`, backticked repository paths must resolve. | `test_docs_refs` |
 | `check_dead.py` | Reports orphan headers, never-compiled sources and unused FetchContent declarations. | `test_dead` |
+| `check_seams.py` | Checks the include lines of the headers and sources against the rules in `check_seams.toml`: the library includes nothing of the family. | `test_seams` |
 | `check_tidy.py` | Runs clang-tidy over the compilation database and classifies the findings. | `test_tidy` |
 | `coverage.py` | Builds the instrumented tree, runs the tests and prints a coverage report. | none |
 
-`check_arch.py`, `check_docs_refs.py` and `check_dead.py` are vendored copies of engines shared
+`check_arch.py`, `check_docs_refs.py`, `check_dead.py` and `check_seams.py` are vendored copies of engines shared
 by the repositories of the family; every repository runs its own copy, so no check depends on a
 per-user installation. `check_dead.exceptions` holds the justified dead-code findings.
 
 The ctest entries carry the label `analysis`, so `ctest -LE analysis` leaves them out. An entry
 ends with exit code 77, which ctest reports as skipped, when a tool it needs is missing.
-`test_arch` and `test_docs_refs` are registered in every checkout and run as a step of the CI
-lint job; `test_dead` is registered where the sibling checkouts exist next to the repository.
+`test_arch`, `test_docs_refs`, `test_seams` and `test_check_seams` are registered in every checkout,
+the three gates run as a step of the CI lint job;
+`test_dead` is registered where the sibling checkouts exist next to the repository.
 
 ## Repository checks
 
-The five scripts of this section are the repository checks that every repository of the family
+The six scripts of this section are the repository checks that every repository of the family
 carries.
 
 ### check_arch.py
@@ -101,6 +103,26 @@ A finding is justified in `tools/check_dead.exceptions`, one entry per line:
 `<check> <path or name> <reason>`. Lines starting with `#` are comments.
 
 Exit codes: 0 clean, 1 findings, 77 nothing to scan.
+
+### check_seams.py
+
+The seam gate (the same file in every repository of the family). A seam is an interface two
+parts of the family agree on; the gate turns the major seams (Harmonia's architecture plan,
+"Architecture seams") into include rules, so a seam is checked on every build instead of
+remembered. The rules live in the per-repository contract `tools/check_seams.toml` as
+`[[seam]]` tables (`name`, `scope`, `forbidden`, `allowed`, `permitted`); nothing is
+per-repository in the script. In this repository one rule holds: the base layer includes
+nothing of the family - no `aether/`, `harmonia/`, `theia/` or `hyperion/` include in any
+source or header. A clean run ends with `check_seams: clean (<n> files, <n> rule(s))`.
+
+```powershell
+python tools/check_seams.py --repo .
+python tools/test_check_seams.py
+```
+
+Exit codes: 0 clean, 1 findings or a broken contract, 77 no contract or nothing scanned.
+`ctest` registers the script as `test_seams` and its receipts as `test_check_seams` (label
+`analysis`); the CI lint job runs the same command.
 
 ### check_tidy.py
 
