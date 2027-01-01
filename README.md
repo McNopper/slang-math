@@ -379,6 +379,10 @@ cmake --build --preset win
 ctest --preset win
 ```
 
+`win-shared` is `win` with a Ninja job pool of at most 8 compile jobs and 2 link jobs, for a
+machine other people or agents build on (`cmake --preset win-shared`, `cmake --build --preset
+win-shared`).
+
 Linux, g++ (the configuration CI uses):
 
 ```bash

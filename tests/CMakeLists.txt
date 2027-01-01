@@ -25,4 +25,6 @@ else()
 endif()
 
 include(GoogleTest)
-gtest_discover_tests(slang_math_tests)
+# Test discovery runs the fresh executable once (a cold DLL load or a virus scan on its first
+# start); the 5 s default fails a build on a loaded machine.
+gtest_discover_tests(slang_math_tests DISCOVERY_TIMEOUT 60)

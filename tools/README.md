@@ -105,7 +105,9 @@ Exit codes: 0 clean, 1 findings, 77 nothing to scan.
 ### check_tidy.py
 
 Runs clang-tidy in parallel over every project translation unit in
-`build/compile_commands.json` (default: one worker per CPU minus two, at least four) and
+`build/compile_commands.json` (default: `min(cpu_count - 2, HARMONIA_CPU_THREADS)`, the family's CPU headroom cap - half of
+the machine's logical CPUs and at most 8, or the whole-number value of `HARMONIA_CPU_THREADS`
+between 1 and 1024) and
 classifies the findings. Translation units of fetched dependencies are skipped.
 
 ```powershell
