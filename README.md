@@ -116,6 +116,10 @@ one of these functions read their elements through `operator[]`, so although the
 `constexpr` they do not work in a constant expression: they index past the first member with
 `(&x)[i]`, which a constant expression is not allowed to do (the indexing is described under
 [Conventions](#conventions)).
+The sizes and member offsets of the table are asserted in the umbrella header
+`include/slang-math/slang-math.hpp` (`static_assert` for every type, row-major offsets for the
+matrices): the renderers embed `sm::uint3` and `sm::uint4` in GPU structs, so a layout that changed
+would fail every consumer's compile instead of silently changing those structs.
 
 | Type | Components | Size | Notes |
 |---|---|---|---|
