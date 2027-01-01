@@ -400,8 +400,8 @@ A `ctest` run contains:
 - 92 GoogleTest cases from `tests/test_slang_math.cpp`, one ctest entry each: vector arithmetic
   and the component aliases, the matrix and quaternion round trips, every function family, the
   projection and view round trips, and the concepts as compile-time assertions.
-- Up to six analysis entries with the label `analysis`: `test_tidy`, `test_arch`,
-  `test_docs_refs`, `test_seams` and `test_check_seams` in every checkout (their engines are
+- Up to seven analysis entries with the label `analysis`: `test_tidy`, `test_arch`,
+  `test_docs_refs`, `test_seams`, `test_check_seams` and `test_check_dead` in every checkout (their engines are
   vendored in `tools/`), `test_mermaid` where
   Node and the Mermaid install exist (`npm ci` in `tools/mermaid`), and `test_dead`
   where the sibling repositories exist next to this one (see [Quality checks](#quality-checks)).

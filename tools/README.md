@@ -72,6 +72,10 @@ Exit codes: 0 clean, 2 findings, 1 usage or I/O error, 77 selftest skipped.
 
 ### check_dead.py
 
+Its CPU receipts run as `tools/test_check_dead.py` (`test_check_dead`, label `analysis`,
+always registered): synthetic trees including a case-sensitive filesystem simulation, since a
+scanner that lowercases paths must still open files by their exact on-disk case.
+
 Three checks. Each finding is a hint and needs a decision before anything is deleted:
 
 1. `orphan-headers`: headers that no scanned file includes.
