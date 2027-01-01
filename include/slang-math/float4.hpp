@@ -2,6 +2,7 @@
 #define SLANG_MATH_FLOAT4_HPP
 
 #include <cstdint>
+#include <memory>
 
 #include "float3.hpp"
 #include "operators.hpp"
@@ -52,8 +53,8 @@ struct float4 {
     /// Truncate to xyz.
     [[nodiscard]] constexpr explicit operator float3() const noexcept { return {x, y, z}; }
 
-    [[nodiscard]] constexpr float& operator[](std::int32_t i) noexcept { return (&x)[i]; }
-    [[nodiscard]] constexpr const float& operator[](std::int32_t i) const noexcept { return (&x)[i]; }
+    [[nodiscard]] constexpr float& operator[](std::int32_t i) noexcept { return std::addressof(x)[i]; }
+    [[nodiscard]] constexpr const float& operator[](std::int32_t i) const noexcept { return std::addressof(x)[i]; }
 
     [[nodiscard]] constexpr bool operator==(const float4& o) const noexcept {
         return x == o.x && y == o.y && z == o.z && w == o.w;

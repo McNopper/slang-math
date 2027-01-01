@@ -2,6 +2,7 @@
 #define SLANG_MATH_FLOAT2_HPP
 
 #include <cstdint>
+#include <memory>
 
 #include "operators.hpp"
 
@@ -46,8 +47,8 @@ struct float2 {
     constexpr float2(float x, float y) noexcept : x(x), y(y) {}
     constexpr explicit float2(float s) noexcept : x(s), y(s) {}
 
-    [[nodiscard]] constexpr float& operator[](std::int32_t i) noexcept { return (&x)[i]; }
-    [[nodiscard]] constexpr const float& operator[](std::int32_t i) const noexcept { return (&x)[i]; }
+    [[nodiscard]] constexpr float& operator[](std::int32_t i) noexcept { return std::addressof(x)[i]; }
+    [[nodiscard]] constexpr const float& operator[](std::int32_t i) const noexcept { return std::addressof(x)[i]; }
 
     [[nodiscard]] constexpr bool operator==(const float2& o) const noexcept { return x == o.x && y == o.y; }
 };

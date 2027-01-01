@@ -2,6 +2,7 @@
 #define SLANG_MATH_UINT3_HPP
 
 #include <cstdint>
+#include <memory>
 
 #include "operators.hpp"
 
@@ -23,8 +24,10 @@ struct uint3 {
     constexpr uint3(std::uint32_t x, std::uint32_t y, std::uint32_t z) noexcept : x(x), y(y), z(z) {}
     constexpr explicit uint3(std::uint32_t s) noexcept : x(s), y(s), z(s) {}
 
-    [[nodiscard]] constexpr std::uint32_t& operator[](std::int32_t i) noexcept { return (&x)[i]; }
-    [[nodiscard]] constexpr const std::uint32_t& operator[](std::int32_t i) const noexcept { return (&x)[i]; }
+    [[nodiscard]] constexpr std::uint32_t& operator[](std::int32_t i) noexcept { return std::addressof(x)[i]; }
+    [[nodiscard]] constexpr const std::uint32_t& operator[](std::int32_t i) const noexcept {
+        return std::addressof(x)[i];
+    }
 
     [[nodiscard]] constexpr bool operator==(const uint3&) const noexcept = default;
 };

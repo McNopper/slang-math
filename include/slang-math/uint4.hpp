@@ -2,6 +2,7 @@
 #define SLANG_MATH_UINT4_HPP
 
 #include <cstdint>
+#include <memory>
 
 #include "operators.hpp"
 
@@ -24,8 +25,10 @@ struct uint4 {
         : x(x), y(y), z(z), w(w) {}
     constexpr explicit uint4(std::uint32_t s) noexcept : x(s), y(s), z(s), w(s) {}
 
-    [[nodiscard]] constexpr std::uint32_t& operator[](std::int32_t i) noexcept { return (&x)[i]; }
-    [[nodiscard]] constexpr const std::uint32_t& operator[](std::int32_t i) const noexcept { return (&x)[i]; }
+    [[nodiscard]] constexpr std::uint32_t& operator[](std::int32_t i) noexcept { return std::addressof(x)[i]; }
+    [[nodiscard]] constexpr const std::uint32_t& operator[](std::int32_t i) const noexcept {
+        return std::addressof(x)[i];
+    }
 
     [[nodiscard]] constexpr bool operator==(const uint4&) const noexcept = default;
 };
